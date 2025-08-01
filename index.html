@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hello World: Liquid Glass</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      cursor: none;
+    }
+
+    ::selection {
+      background: #00fff7;
+      color: #000;
+    }
+
+    body {
+      height: 100vh;
+      background: radial-gradient(circle at center, #0f2027, #203a43, #2c5364);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', sans-serif;
+      position: relative;
+    }
+
+    .cursor {
+      position: fixed;
+      width: 20px;
+      height: 20px;
+      background: #00fff7;
+      border-radius: 50%;
+      mix-blend-mode: difference;
+      pointer-events: none;
+      z-index: 999;
+      transition: transform 0.1s ease;
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: rippleAnim 0.6s linear;
+      background: rgba(0, 255, 255, 0.4);
+      pointer-events: none;
+      z-index: 998;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(10);
+        opacity: 0;
+      }
+    }
+
+    .hello-container {
+      position: relative;
+      width: fit-content;
+      padding: 60px 80px;
+      border-radius: 30px;
+      overflow: hidden;
+      z-index: 2;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(20px) saturate(180%);
+      background: rgba(255, 255, 255, 0.04);
+      box-shadow:
+        inset 0 0 0.5px rgba(255, 255, 255, 0.1),
+        0 0 30px rgba(0, 255, 255, 0.2);
+    }
+
+    .hello-container.clicked {
+      transform: scale(0.97);
+      box-shadow: 0 0 40px rgba(0, 255, 255, 0.6);
+    }
+
+    .hello-container::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: inherit;
+      backdrop-filter: blur(30px) contrast(1.2);
+      mix-blend-mode: lighten;
+      opacity: 0.4;
+      pointer-events: none;
+      filter: url(#glass-distort);
+    }
+
+    .hello-container:hover {
+      box-shadow: 0 0 100px rgba(0, 255, 255, 0.7);
+    }
+
+    h1 {
+      font-size: 5rem;
+      background: linear-gradient(90deg, #00fff7, #ff6ec4, #7873f5, #4ade80);
+      background-size: 400% 400%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientMove 6s ease infinite, glowPulse 3s ease-in-out infinite;
+      text-shadow: 0 0 15px #0ff;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1::after {
+      content: 'Hello World';
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.1);
+      transform: scaleY(-1);
+      filter: blur(3px);
+      z-index: 0;
+    }
+
+    @keyframes gradientMove {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { text-shadow: 0 0 15px #0ff; }
+      50% { text-shadow: 0 0 40px #00fff7; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .particles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: rgba(0, 255, 255, 0.3);
+      border-radius: 50%;
+      animation: floatParticle 10s linear infinite;
+    }
+
+    @keyframes floatParticle {
+      0% { transform: translateY(100vh); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-10vh); opacity: 0; }
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 3rem;
+      }
+
+      .hello-container {
+        padding: 40px 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+  <div class="hello-container" id="helloBox">
+    <h1 id="typeTarget">‎</h1>
+  </div>
+  <div class="particles" id="particles"></div>
+
+
+  <svg style="position: absolute; width: 0; height: 0;">
+    <filter id="glass-distort">
+      <feTurbulence type="turbulence" baseFrequency="0.02" numOctaves="2" result="turb"/>
+      <feDisplacementMap in2="turb" in="SourceGraphic" scale="20" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <script>
+    const cursor = document.getElementById('cursor');
+    const box = document.getElementById('helloBox');
+    const title = document.getElementById('typeTarget');
+
+    let text = "teri ma ki izzat krta hu ma";
+    let i = 0;
+    function typeWriter() {
+      if (i < text.length) {
+        title.textContent += text.charAt(i);
+        i++;
+        setTimeout(typeWriter, 100);
+      }
+    }
+    setTimeout(typeWriter, 500);
+
+  
+    document.addEventListener('mousemove', e => {
+      cursor.style.top = `${e.clientY}px`;
+      cursor.style.left = `${e.clientX}px`;
+
+      const x = (e.clientX / window.innerWidth - 0.5) * 30;
+      const y = (e.clientY / window.innerHeight - 0.5) * 30;
+      box.style.transform = `translate(${x}px, ${y}px)`;
+    });
+
+    document.addEventListener('mouseleave', () => {
+      box.style.transform = `translate(0, 0)`;
+    });
+
+    document.addEventListener('click', e => {
+      const ripple = document.createElement('div');
+      ripple.className = 'ripple';
+      ripple.style.top = `${e.clientY - 10}px`;
+      ripple.style.left = `${e.clientX - 10}px`;
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+
+      box.classList.add('clicked');
+      setTimeout(() => box.classList.remove('clicked'), 150);
+    });
+
+
+    const particles = document.getElementById('particles');
+    for (let i = 0; i < 100; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.animationDelay = `${Math.random() * 10}s`;
+      p.style.animationDuration = `${8 + Math.random() * 5}s`;
+      particles.appendChild(p);
+    }
+  </script>
+</body>
+</html>
